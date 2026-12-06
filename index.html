@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BloodConnect</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f5f5f5;color:#222}
+header{background:#c90024;color:white;padding:25px;text-align:center}
+header h1{margin:0}
+main{padding:20px;max-width:600px;margin:auto}
+.card{background:white;padding:20px;border-radius:14px;margin:15px 0;box-shadow:0 2px 10px #ddd}
+input,select,button{width:100%;padding:13px;margin:8px 0;border:1px solid #ddd;border-radius:8px}
+button{background:#c90024;color:white;border:0;font-weight:bold}
+h2{color:#c90024}
+</style>
+</head>
+<body>
+<header>
+<h1>🩸 BloodConnect</h1>
+<p>Donate Blood. Save Lives.</p>
+</header>
+<main>
+<div class="card">
+<h2>Register as Donor</h2>
+<input id="name" placeholder="Full Name">
+<input id="phone" placeholder="Mobile Number" type="tel">
+<select id="blood">
+<option value="">Select Blood Group</option>
+<option>A+</option><option>A-</option>
+<option>B+</option><option>B-</option>
+<option>O+</option><option>O-</option>
+<option>AB+</option><option>AB-</option>
+</select>
+<input id="city" placeholder="City">
+<button onclick="register()">Register</button>
+<p id="result"></p>
+</div>
+<div class="card">
+<h2>Emergency Blood Request</h2>
+<input placeholder="Patient Name" id="patient">
+<input placeholder="Hospital / City" id="hospital">
+<select id="required">
+<option value="">Required Blood Group</option>
+<option>A+</option><option>A-</option>
+<option>B+</option><option>B-</option>
+<option>O+</option><option>O-</option>
+<option>AB+</option><option>AB-</option>
+</select>
+<button onclick="requestBlood()">Submit Request</button>
+<p id="requestResult"></p>
+</div>
+</main>
+<script>
+function register(){
+let n=document.getElementById('name').value;
+let p=document.getElementById('phone').value;
+let b=document.getElementById('blood').value;
+let c=document.getElementById('city').value;
+if(!n||!p||!b||!c){alert('Please fill all fields');return}
+document.getElementById('result').innerText='Registration received! Backend connection is still required.';
+}
+function requestBlood(){
+let p=document.getElementById('patient').value;
+let h=document.getElementById('hospital').value;
+let b=document.getElementById('required').value;
+if(!p||!h||!b){alert('Please fill all fields');return}
+document.getElementById('requestResult').innerText='Request prepared! Backend connection is still required.';
+}
+</script>
+</body>
+</html>

@@ -1,73 +1,124 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BloodConnect</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#f5f5f5;color:#222}
-header{background:#c90024;color:white;padding:25px;text-align:center}
-header h1{margin:0}
-main{padding:20px;max-width:600px;margin:auto}
-.card{background:white;padding:20px;border-radius:14px;margin:15px 0;box-shadow:0 2px 10px #ddd}
-input,select,button{width:100%;padding:13px;margin:8px 0;border:1px solid #ddd;border-radius:8px}
-button{background:#c90024;color:white;border:0;font-weight:bold}
-h2{color:#c90024}
+body{margin:0;font-family:Arial;background:#f5f6fa;color:#222}
+header{background:#b00020;color:white;padding:24px 16px;text-align:center}
+header h1{margin:0;font-size:30px}
+header p{margin-bottom:0}
+main{max-width:650px;margin:20px auto;padding:12px}
+.card{background:white;padding:20px;margin-bottom:18px;border-radius:14px;box-shadow:0 2px 10px #ddd}
+h2{color:#b00020;margin-top:0}
+input,select,button{width:100%;padding:13px;margin:7px 0;border:1px solid #ccc;border-radius:8px;font-size:16px}
+button{background:#b00020;color:white;border:0;font-weight:bold}
+.result{background:#fff0f0;padding:12px;border-radius:8px;margin-top:10px}
+footer{text-align:center;padding:20px;color:#666}
 </style>
 </head>
 <body>
 <header>
 <h1>🩸 BloodConnect</h1>
-<p>Donate Blood. Save Lives.</p>
+<p>Donate Blood • Save Lives</p>
 </header>
 <main>
-<div class="card">
+<section class="card">
 <h2>Register as Donor</h2>
-<input id="name" placeholder="Full Name">
-<input id="phone" placeholder="Mobile Number" type="tel">
-<select id="blood">
+<form id="donorForm">
+<input id="name" placeholder="Full Name" required>
+<input id="phone" placeholder="Mobile Number" type="tel" pattern="[0-9]{10}" required>
+<select id="blood" required>
 <option value="">Select Blood Group</option>
-<option>A+</option><option>A-</option>
-<option>B+</option><option>B-</option>
-<option>O+</option><option>O-</option>
-<option>AB+</option><option>AB-</option>
+<option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+<option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
 </select>
-<input id="city" placeholder="City">
-<button onclick="register()">Register</button>
-<p id="result"></p>
-</div>
-<div class="card">
-<h2>Emergency Blood Request</h2>
-<input placeholder="Patient Name" id="patient">
-<input placeholder="Hospital / City" id="hospital">
-<select id="required">
+<input id="city" placeholder="City" required>
+<button type="submit">Register Donor</button>
+</form>
+<p id="donorMsg"></p>
+</section>
+
+<section class="card">
+<h2>Find Donors</h2>
+<select id="searchBlood">
+<option value="">Any Blood Group</option>
+<option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+<option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+</select>
+<input id="searchCity" placeholder="Enter City">
+<button onclick="findDonors()">Search Donors</button>
+<div id="results"></div>
+</section>
+
+<section class="card">
+<h2>Request Blood</h2>
+<form id="requestForm">
+<input id="patient" placeholder="Patient Name" required>
+<select id="requestBlood" required>
 <option value="">Required Blood Group</option>
-<option>A+</option><option>A-</option>
-<option>B+</option><option>B-</option>
-<option>O+</option><option>O-</option>
-<option>AB+</option><option>AB-</option>
+<option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+<option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
 </select>
-<button onclick="requestBlood()">Submit Request</button>
-<p id="requestResult"></p>
-</div>
+<input id="hospital" placeholder="Hospital / City" required>
+<input id="contact" placeholder="Contact Number" type="tel" pattern="[0-9]{10}" required>
+<button type="submit">Submit Request</button>
+</form>
+<p id="requestMsg"></p>
+</section>
+<p><b>Important:</b> This is a demo website. It does not connect to hospitals or blood banks. Always confirm blood compatibility and donor eligibility with a qualified hospital or blood bank.</p>
 </main>
+<footer>BloodConnect © 2026</footer>
 <script>
-function register(){
-let n=document.getElementById('name').value;
-let p=document.getElementById('phone').value;
-let b=document.getElementById('blood').value;
-let c=document.getElementById('city').value;
-if(!n||!p||!b||!c){alert('Please fill all fields');return}
-document.getElementById('result').innerText='Registration received! Backend connection is still required.';
+function getData(key){
+try{return JSON.parse(localStorage.getItem(key)||"[]")}
+catch(e){return []}
 }
-function requestBlood(){
-let p=document.getElementById('patient').value;
-let h=document.getElementById('hospital').value;
-let b=document.getElementById('required').value;
-if(!p||!h||!b){alert('Please fill all fields');return}
-document.getElementById('requestResult').innerText='Request prepared! Backend connection is still required.';
+document.getElementById("donorForm").addEventListener("submit",function(e){
+e.preventDefault();
+let donors=getData("bcDonors");
+donors.push({
+name:document.getElementById("name").value.trim(),
+phone:document.getElementById("phone").value.trim(),
+blood:document.getElementById("blood").value,
+city:document.getElementById("city").value.trim()
+});
+localStorage.setItem("bcDonors",JSON.stringify(donors));
+this.reset();
+document.getElementById("donorMsg").textContent="Donor saved on this device.";
+});
+function findDonors(){
+let blood=document.getElementById("searchBlood").value;
+let city=document.getElementById("searchCity").value.trim().toLowerCase();
+let donors=getData("bcDonors").filter(d=>
+(!blood||d.blood===blood)&&(!city||d.city.toLowerCase()===city)
+);
+let out=document.getElementById("results");
+out.innerHTML="";
+if(!donors.length){out.textContent="No donors found on this device.";return;}
+donors.forEach(d=>{
+let item=document.createElement("div");
+item.className="result";
+item.textContent=d.name+" • "+d.blood+" • "+d.city;
+out.appendChild(item);
+});
 }
+document.getElementById("requestForm").addEventListener("submit",function(e){
+e.preventDefault();
+let requests=getData("bcRequests");
+requests.push({
+patient:document.getElementById("patient").value.trim(),
+blood:document.getElementById("requestBlood").value,
+hospital:document.getElementById("hospital").value.trim(),
+contact:document.getElementById("contact").value.trim()
+});
+localStorage.setItem("bcRequests",JSON.stringify(requests));
+this.reset();
+document.getElementById("requestMsg").textContent="Request saved on this device.";
+});
 </script>
 </body>
 </html>
